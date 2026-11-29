@@ -1,17 +1,16 @@
-name: build zh-CN
+name: build OptiCaptureHost-ZH
 
-# 简体中文汉化分支的云端编译。
-# 触发方式：手动 Run workflow，或向 localization/zh-CN-ZH 分支推送源码。
-# 只在本人的 Fork 上产出 Artifact / Release，不合并、不推送到官方仓库、不建 PR。
+# OptiCaptureHost-ZH（简体中文汉化版）的云端编译。
+# 触发方式：main 分支推送，或手动 Run workflow。
+# 只产出 GitHub Actions Artifact，不创建 Release，不向上游官方仓库推送任何内容。
 on:
   workflow_dispatch:
   push:
     branches:
-      - localization/zh-CN-ZH
-      - localization/zh-CN
+      - main
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   windows:
@@ -85,10 +84,11 @@ jobs:
           if (-not $verLine) { throw 'OC_VER_STR not found in src/version.h' }
           $version = ($verLine.Line -replace '.*OC_VER_STR\s+"([^"]+)".*', '$1').Trim()
           Write-Host "Version: $version"
-          $zipName = "OptiCaptureHost-$version-zh-CN-win64.zip"
+          $zipName = "OptiCaptureHost-ZH-$version-win64.zip"
           "zipName=$zipName" | Out-File -FilePath $env:GITHUB_ENV -Append
 
           New-Item -ItemType Directory -Force dist | Out-Null
+          # exe 文件名保持原样，避免破坏 ini / dll / RTSS 配置与兼容性
           if (-not (Test-Path build/Release/OptiCaptureHost.exe)) { throw 'OptiCaptureHost.exe was not produced' }
           if (-not (Test-Path build/Release/OptiCaptureLauncher.exe)) { throw 'OptiCaptureLauncher.exe was not produced' }
           Copy-Item build/Release/OptiCaptureHost.exe dist/
@@ -108,69 +108,15 @@ jobs:
           } else { Write-Host "::warning::the ReShade depth add-on was not built; the package has no 'ReShade depth' folder" }
 
           Compress-Archive -Path dist/* -DestinationPath $zipName -Force
-          Get-Item $zipName | ForEach-Object { Write-Host "Package: $($_.FullName) $($_.Length) bytes" }
+          $sha = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Package: $zipName  $((Get-Item $zipName).Length) bytes"
+          Write-Host "SHA256: $sha"
           Get-ChildItem dist -Recurse -File | ForEach-Object { Write-Host "  $($_.FullName)" }
 
-      # 完整 ZIP 作为 Artifact 上传；对应本分支最新 Commit。
+      # 完整 ZIP 作为 Artifact 上传；不创建 Release。
       - uses: actions/upload-artifact@v4
         with:
-          name: OptiCaptureHost-zh-CN-win64
+          name: OptiCaptureHost-ZH-win64
           path: ${{ env.zipName }}
           if-no-files-found: error
           compression-level: 0
-
-      # 发布：只在本人的 Fork 上创建 Release，附带完整 ZIP。
-      # 仅在汉化分支 localization/zh-CN-ZH 上执行，不触碰官方仓库、不创建 PR。
-      - name: Publish release on fork
-        if: github.repository_owner == github.actor && github.ref == 'refs/heads/localization/zh-CN-ZH'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $ErrorActionPreference = 'Continue'
-          $zip = $env:zipName
-          if (-not (Test-Path $zip)) { throw "package not found: $zip" }
-          $verLine = Get-Content src/version.h | Select-String '#define OC_VER_STR' | Select-Object -First 1
-          $version = ($verLine.Line -replace '.*OC_VER_STR\s+"([^"]+)".*', '$1').Trim()
-          $tag = "v$version-zh-CN"
-          $sha = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
-          Write-Host "tag=$tag sha256=$sha"
-
-          $notes = @"
-          OptiCaptureHost 简体中文汉化版（个人使用，基于官方 $version 源码）
-          ============================================================
-
-          基于官方仓库 tegraultra/OptiCaptureHost 的最新 main 源码汉化，仅在本人的 Fork 分支 localization/zh-CN-ZH 上发布。
-          未修改官方仓库，未创建 Pull Request，未合并上游。
-
-          压缩包内容
-          ----------
-          - OptiCaptureLauncher.exe    启动器（界面已汉化）
-          - OptiCaptureHost.exe        捕获宿主
-          - README-简体中文.md         简体中文说明
-          - NOTICE-简体中文.md         声明与第三方许可
-          - ReShade depth/             可选 ReShade 深度插件（含中文说明）
-
-          校验
-          ----
-          SHA256: $sha
-
-          说明
-          ----
-          - 仅翻译用户可见文案与界面适配代码；GPU 捕获、D3D12、超分、帧生成、RTSS、Multi Frame Generation 等核心逻辑未改动。
-          - DLL 文件名、目录名、命令行参数、API/函数/变量、OptiCaptureHost.ini 与 OptiScaler.ini 的 Section/Key/枚举值全部保留原样，原版配置可直接继续使用。
-          - 界面字体使用 Microsoft YaHei UI，随系统提供，属于常规系统中文字体。
-          - Launcher 与 Host 的实际运行、游戏内超分/帧生成/RTSS 功能未经实机验证，请自行测试。
-          "@
-          $notes | Out-File -FilePath release-notes.md -Encoding utf8
-
-          # 同一版本重跑时先清掉旧 Release，保证资产对应最新 Commit
-          gh release view $tag 2>$null | Out-Null
-          if ($LASTEXITCODE -eq 0) {
-            Write-Host "existing release $tag found, deleting"
-            gh release delete $tag --yes --cleanup-tag
-          }
-          gh release create $tag $zip --title "OptiCaptureHost $version 简体中文版" --notes-file release-notes.md --target $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }
-          gh release view $tag --json tagName,assets,url | Out-File -FilePath release-info.json -Encoding utf8
-          Get-Content release-info.json | Write-Host
