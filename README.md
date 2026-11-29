@@ -18,6 +18,7 @@
 ---
 
 > **关于本中文版**
+> - 发布位置：本人在 Fork 上的 `localization/zh-CN-ZH` 分支，[Release 下载](https://github.com/Lostwhr/OptiCaptureHost/releases/latest)。未修改上游仓库、未创建 Pull Request。
 > - 启动器界面、状态提示、弹窗、右键菜单、快捷键说明、ReShade/DLSS 5 面板全部已汉化。
 > - 界面字体已改为 **Microsoft YaHei（微软雅黑）**，确保中文正常显示。
 > - 配置文件名、INI 键名、命令行参数、注册表路径、DLL 文件名保持原样，保证与 OptiScaler / RTSS / ReShade 的兼容性。
