@@ -901,7 +901,7 @@ LRESULT CALLBACK LabelProc(HWND h, UINT m, WPARAM w, LPARAM l)
         wchar_t t[64] = {};
         GetWindowTextW(h, t, 64);
         HFONT f = CreateFontW(-22, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-                              CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+                              CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Microsoft YaHei");
         HGDIOBJ old = SelectObject(dc, f);
         SetBkMode(dc, TRANSPARENT);
         SetTextColor(dc, RGB(120, 255, 140));
@@ -1508,10 +1508,10 @@ void Host::CreateLabel()
     mi.cbSize = sizeof(mi);
     if (!GetMonitorInfoW(MonitorFromWindow(target_, MONITOR_DEFAULTTONEAREST), &mi))
         return;
-    static const wchar_t* names[] = { L"", L"bilinear", L"FSR 1", L"NIS", L"FSR3/4", L"DLSS" };
+    static const wchar_t* names[] = { L"", L"双线性", L"FSR 1", L"NIS", L"FSR3/4", L"DLSS" };
     wchar_t text[64];
     labelH_ = height_;
-    static const wchar_t* const lvNames[] = { L"Quality", L"Balanced", L"Performance", L"Native" };
+    static const wchar_t* const lvNames[] = { L"质量", L"均衡", L"性能", L"原生" };
     swprintf(text, 64, L"%u to %u  (%s \u00B7 %s)", height_, outH_, names[(upMethod_ >= 0 && upMethod_ <= 5) ? upMethod_ : 0],
              lvNames[(st_.upscaleLevel >= 0 && st_.upscaleLevel <= 3) ? st_.upscaleLevel : 0]);
     label_ = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TRANSPARENT, wc.lpszClassName,
@@ -1532,10 +1532,10 @@ void Host::UpdateLabel()
     {
         if (label_)
         {
-            static const wchar_t* names[] = { L"", L"bilinear", L"FSR 1", L"NIS", L"FSR3/4", L"DLSS" };
+            static const wchar_t* names[] = { L"", L"双线性", L"FSR 1", L"NIS", L"FSR3/4", L"DLSS" };
             wchar_t text[64];
             labelH_ = height_;
-            static const wchar_t* const lvNames[] = { L"Quality", L"Balanced", L"Performance", L"Native" };
+            static const wchar_t* const lvNames[] = { L"质量", L"均衡", L"性能", L"原生" };
     swprintf(text, 64, L"%u to %u  (%s \u00B7 %s)", height_, outH_, names[(upMethod_ >= 0 && upMethod_ <= 5) ? upMethod_ : 0],
              lvNames[(st_.upscaleLevel >= 0 && st_.upscaleLevel <= 3) ? st_.upscaleLevel : 0]);
             SetWindowTextW(label_, text);
@@ -3832,14 +3832,14 @@ int Host::Run(const Options& opt, const oc::Settings& settings)
 
     if (!wgc::GraphicsCaptureSession::IsSupported())
     {
-        Fail(L"Windows Graphics Capture is not supported on this system (Windows 10 1903 or newer is required).");
+        Fail(L"此系统不支持 Windows Graphics Capture（需要 Windows 10 1903 或更高版本）。");
         return 1;
     }
 
     target_ = PickTarget(opt_);
     if (!target_)
     {
-        Fail(L"No window to capture. Use --title \"part of the window title\", or switch to the game during the countdown.");
+        Fail(L"没有可捕获的窗口。请使用 --title“窗口标题的一部分”，或在倒计时期间切换到游戏。");
         return 1;
     }
     Log("Target window: \"%s\"", Narrow(WindowTitle(target_)).c_str());
@@ -3848,7 +3848,7 @@ int Host::Run(const Options& opt, const oc::Settings& settings)
 
     if (!InitGraphics() || !InitCapture() || !InitOverlayAndSwapChain())
     {
-        Fail(L"Initialisation failed. See OptiCaptureHost.log next to the exe.");
+        Fail(L"初始化失败，详见 exe 旁的 OptiCaptureHost.log。");
         Shutdown();
         return 1;
     }
@@ -4404,9 +4404,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
         opt.menuKey = static_cast<int>(settings.menuKey);
         if (!ParseOptions(opt))
         {
-            Fail(L"Options:\n  --title <text>\n  --delay <seconds> (default 5)\n  --vsync 0|1 (default 1)\n  --buffers 2..4 (default 3)\n"
-                 L"  --gpu <index>\n  --no-clickthrough\n  --menu-key <virtual-key code, default 0x2D = Insert>\n"
-                 L"  --hwnd <window handle>  (used by the launcher)\n\nTip: use OptiCaptureLauncher.exe, it does all of this for you.");
+            Fail(L"选项：\n  --title <文本>\n  --delay <秒数>（默认 5）\n  --vsync 0|1（默认 1）\n  --buffers 2..4（默认 3）\n"
+                 L"	--gpu <索引>\n  --no-clickthrough\n  --menu-key <虚拟键码，默认 0x2D = Insert>\n"
+                 L"  --hwnd <窗口句柄>（由启动器使用）\n\n提示：使用 OptiCaptureLauncher.exe，它会自动完成上述设置。");
             return 2;
         }
 
@@ -4424,13 +4424,13 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
     catch (const winrt::hresult_error& e)
     {
         Log("Exception: 0x%08X %s", static_cast<unsigned>(e.code().value), Narrow(std::wstring(e.message().c_str())).c_str());
-        Fail(L"Unexpected error. See OptiCaptureHost.log next to the exe.");
+        Fail(L"发生意外错误，详见 exe 旁的 OptiCaptureHost.log。");
         return 1;
     }
     catch (const std::exception& e)
     {
         Log("Exception: %s", e.what());
-        Fail(L"Unexpected error. See OptiCaptureHost.log next to the exe.");
+        Fail(L"发生意外错误，详见 exe 旁的 OptiCaptureHost.log。");
         return 1;
     }
 }
