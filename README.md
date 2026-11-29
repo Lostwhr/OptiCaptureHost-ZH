@@ -1,24 +1,23 @@
 <div align="center">
 
-# OptiCaptureHost 中文版
+# OptiCaptureHost-ZH 中文版
 
 ### 让**任意**游戏窗口都能用上帧生成和现代超分 —— 现已开源。
 **FSR 4 · XeSS · 多帧生成最高 6x · DLSS / FSR 3-4 输出缩放** —— 无需改动游戏本体。
 
-[![最新版本](https://img.shields.io/github/v/release/tegraultra/OptiCaptureHost?style=for-the-badge&label=download)](../../releases/latest)
-[![构建状态](https://img.shields.io/github/actions/workflow/status/tegraultra/OptiCaptureHost/build.yml?style=for-the-badge&label=build)](../../actions)
+[![构建状态](https://img.shields.io/github/actions/workflow/status/Lostwhr/OptiCaptureHost-ZH/build.zh-CN.yml?style=for-the-badge&label=build)](../../actions)
 [![平台](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=for-the-badge)](#运行要求)
 [![许可证](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Telegram](https://img.shields.io/badge/Telegram-MKJH__APPS-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/MKJH_APPS)
 
-**原作者：MK-JH ｜ 中文版：界面、提示、日志说明与文档已汉化，功能与上游一致**
+**原作者：MK-JH ｜ 中文版（OptiCaptureHost-ZH）：界面、提示、日志说明与文档已汉化，功能与上游一致**
 
 </div>
 
 ---
 
-> **关于本中文版**
-> - 发布位置：本人在 Fork 上的 `localization/zh-CN-ZH` 分支，[Release 下载](https://github.com/Lostwhr/OptiCaptureHost/releases/latest)。未修改上游仓库、未创建 Pull Request。
+> **关于本中文版（OptiCaptureHost-ZH）**
+> - 发布位置：本仓库 `Lostwhr/OptiCaptureHost-ZH` 的 `main` 分支；编译产物在 [GitHub Actions Artifact](../../actions) 中下载，不自动创建 Release。
 > - 启动器界面、状态提示、弹窗、右键菜单、快捷键说明、ReShade/DLSS 5 面板全部已汉化。
 > - 界面字体已改为 **Microsoft YaHei（微软雅黑）**，确保中文正常显示。
 > - 配置文件名、INI 键名、命令行参数、注册表路径、DLL 文件名保持原样，保证与 OptiScaler / RTSS / ReShade 的兼容性。
@@ -82,7 +81,7 @@
 
 ## 快速开始（普通用户）
 
-1. 从[最新版本](../../releases/latest)下载 `OptiCaptureHost-<版本>-win64.zip`，解压到单独文件夹。
+1. 从本仓库的 [GitHub Actions](../../actions) 下载 `OptiCaptureHost-ZH-<版本>-win64.zip`，解压到单独文件夹。
 2. **获取 OptiScaler。** 从 [OptiScaler-F5-DLSSNR-Multipass](https://github.com/janblade/OptiScaler-F5-DLSSNR-Multipass) 仓库（janblade 的 OptiScaler 分支）下载 OptiScaler 构建，**重命名为 `dxgi.dll`**，连同它的 `OptiScaler.ini` 一起放到程序安装目录。
    **更新 OptiScaler** 时，从同一仓库下载新版本，再次重命名为 `dxgi.dll` 并替换安装目录中的旧文件。
 3. 添加你的帧生成 / 超分器文件（见下文）。可选：把 `amd_fidelityfx_dx12.dll`（FSR 3/4）和 `nvngx_dlss.dll`（DLSS）放在 exe 旁边。`amd_fidelityfx_dx12.dll` 是 AMD 官方的 `amd_fidelityfx_upscaler_dx12.dll`（FidelityFX SDK，[下载](https://gpuopen.com/download-fsr-sdk/)）**改名**而来，文件内容未做任何修改。
@@ -99,7 +98,7 @@
 
 > **完整包：** 上述所有文件都已准备好，开箱即用。
 
-> 源码仓库和体积较小的 `OptiCaptureHost-<版本>-win64.zip` **不含**任何第三方运行库。这些文件归各自作者所有，请从官方渠道获取。
+> 源码仓库和体积较小的 `OptiCaptureHost-ZH-<版本>-win64.zip` **不含**任何第三方运行库。这些文件归各自作者所有，请从官方渠道获取。
 
 ### 完整包
 
@@ -151,8 +150,8 @@
 需要 **Windows**、**Visual Studio 2022**（Desktop development with C++）和 **CMake 3.20+**。
 
 ```powershell
-git clone https://github.com/tegraultra/OptiCaptureHost.git
-cd OptiCaptureHost
+git clone https://github.com/Lostwhr/OptiCaptureHost-ZH.git
+cd OptiCaptureHost-ZH
 cmake -S . -B build -A x64
 cmake --build build --config Release
 # build\Release\OptiCaptureHost.exe、build\Release\OptiCaptureLauncher.exe
