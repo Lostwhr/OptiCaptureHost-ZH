@@ -1,6 +1,6 @@
 # 声明
 
-OptiCaptureHost © MK-JH（许可证：[LICENSE](LICENSE)）。源码仓库和 `OptiCaptureHost-<版本>-win64.zip` 只包含 OptiCaptureHost 自身的代码，以及下文“源码中包含”列出的组件。
+OptiCaptureHost © MK-JH（许可证：[LICENSE](LICENSE)）。本仓库（OptiCaptureHost-ZH，简体中文汉化版）和 `OptiCaptureHost-ZH-<版本>-win64.zip` 只包含 OptiCaptureHost 自身的代码，以及下文“源码中包含”列出的组件。汉化仅涉及界面文案与界面适配，核心功能逻辑与上游一致。
 
 ## 源码中包含
 
