@@ -1287,7 +1287,7 @@ int DoOsd(RtssApi& api, const std::wstring& exe, bool hide)
     api.save(prof.c_str());
     api.update();
     const int back = api.Read(prof, "EnableOSD", -1);
-    RtssLog(L"覆盖层 \"" + exe + "\"：" + (hide ? L"关闭" : L"恢复为 " + std::to_wstring(want)) + L"，回读为 " + std::to_wstring(back));
+    RtssLog(L"覆盖层 \"" + exe + L"\": " + (hide ? std::wstring(L"关闭") : std::wstring(L"恢复为 ") + std::to_wstring(want)) + L"，回读为 " + std::to_wstring(back));
     if (back != want)
         return 1;
     if (!hide)
@@ -2994,7 +2994,7 @@ void App::InstallReshadeForSelectedGame()
     if (srcAttr == INVALID_FILE_ATTRIBUTES || !(srcAttr & FILE_ATTRIBUTE_DIRECTORY))
     {
         CreateDirectoryW(bundleDir.c_str(), nullptr);
-        SetNote(L"已创建 " + kReshadeBundleDir + L"，位于启动器旁。请将所需文件放入其中，然后再次点击“安装”。", Note::Error);
+        SetNote(std::wstring(L"已创建 \"") + kReshadeBundleDir + L"\"，位于启动器旁。请将所需文件放入其中，然后再次点击“安装”。", Note::Error);
         return;
     }
 
@@ -3015,7 +3015,7 @@ void App::InstallReshadeForSelectedGame()
     }
     if (!hasAny)
     {
-        SetNote(L"文件夹 " + kReshadeBundleDir + L" 为空，请先放入所需文件。", Note::Error);
+        SetNote(std::wstring(L"文件夹 \"") + kReshadeBundleDir + L"\" 为空，请先放入所需文件。", Note::Error);
         return;
     }
 
